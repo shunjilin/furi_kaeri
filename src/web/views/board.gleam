@@ -80,7 +80,11 @@ pub type LaneView {
 }
 
 pub type BoardView {
-  BoardView(title: String, lanes: List(LaneView))
+  BoardView(
+    title: String,
+    lanes: List(LaneView),
+    viewer_nicknames: List(String),
+  )
 }
 
 pub type CountdownTimer {
@@ -95,6 +99,7 @@ pub type Alert {
 pub opaque type Model {
   Model(
     board: board.Board,
+    viewer_nicknames: List(String),
     cards_under_draft: CardsUnderDraft,
     cards_under_edit: CardsUnderEdit,
     card_under_drag: option.Option(CardUnderDrag),
@@ -133,10 +138,11 @@ pub fn component(
   manager: Subject(board_api.Message),
   user: user.User,
   board: board.Board,
+  viewer_nicknames: List(String),
   connection_id: String,
 ) -> lustre.App(Nil, Model, Msg) {
   lustre.application(
-    fn(_) { init(manager, user, board, connection_id) },
+    fn(_) { init(manager, user, board, viewer_nicknames, connection_id) },
     update,
     view,
   )
@@ -146,6 +152,7 @@ fn init(
   manager: Subject(board_api.Message),
   user: user.User,
   board: board.Board,
+  viewer_nicknames: List(String),
   connection_id: String,
 ) -> #(Model, Effect(Msg)) {
   let self = process.new_subject()
@@ -162,6 +169,7 @@ fn init(
   let model =
     Model(
       board:,
+      viewer_nicknames:,
       countdown_timer:,
       cards_under_draft: dict.new(),
       cards_under_edit: set.new(),
@@ -174,7 +182,13 @@ fn init(
 
   let pubsub_effect = {
     use _, subject <- server_component.select
-    process.send(manager, board_api.Subscribe(connection_id, subject))
+    process.send(
+      manager,
+      board_api.Subscribe(
+        connection_id,
+        board_api.Subscriber(client: subject, user_id: user.id(user)),
+      ),
+    )
 
     process.new_selector()
     |> process.select_map(subject, AppReceivedSharedMsg)
@@ -383,6 +397,7 @@ fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       #(
         Model(
           ..model,
+          viewer_nicknames: snapshot.viewer_nickames,
           board: snapshot.board,
           countdown_timer: next_countdown_timer,
         ),
@@ -450,7 +465,7 @@ fn build_view_projections(model: Model) -> BoardView {
       )
     })
 
-  BoardView(title:, lanes: lanes_view)
+  BoardView(title:, lanes: lanes_view, viewer_nicknames: model.viewer_nicknames)
 }
 
 fn project_cards(
@@ -540,6 +555,7 @@ fn view(model: Model) -> Element(Msg) {
 
   html.div([], [
     render_alerts(model.alerts),
+    html.div([], [html.text(string.join(board_view.viewer_nicknames, ","))]),
     html.div([attribute.class("board stack horizontal-center")], [
       html.div([attribute.class("heading")], [
         html.h1([], [html.text(board_view.title)]),

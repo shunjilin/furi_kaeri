@@ -334,6 +334,7 @@ fn serve_board_page(
                   board_manager,
                   user,
                   snapshot.board,
+                  snapshot.viewer_nickames,
                   connection_id,
                 )
               let assert Ok(runtime) =

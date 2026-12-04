@@ -6,11 +6,14 @@ import domain/user
 import domain/values/non_empty_list
 import domain/values/non_empty_string
 import domain/vote
+import friendly_id
 import gleam/dict
 import gleam/erlang/process.{type Subject}
+import gleam/list
 import gleam/option
 import gleam/otp/actor
 import gleam/result
+import gleam/string
 import gleam/time/duration
 import gleam/time/timestamp
 import web/shared_message
@@ -19,11 +22,16 @@ pub type CountdownTimer {
   CountdownTimer(timer: timer.Timer, process_timer: process.Timer)
 }
 
+pub type Subscriber {
+  Subscriber(client: Subject(shared_message.SharedMsg), user_id: user.UserId)
+}
+
 pub type State {
   State(
     board: board.Board,
     countdown_timer: option.Option(CountdownTimer),
-    subscribers: dict.Dict(String, Subject(shared_message.SharedMsg)),
+    subscribers: dict.Dict(String, Subscriber),
+    viewer_nicknames_dict: dict.Dict(user.UserId, String),
     stale_timer: option.Option(process.Timer),
     subject: Subject(Message),
   )
@@ -43,7 +51,7 @@ pub type Message {
   StopVoting
   RevealVotes
   HideVotes
-  Subscribe(id: String, client: Subject(shared_message.SharedMsg))
+  Subscribe(id: String, subscriber: Subscriber)
   Unsubscribe(id: String)
   DeleteBoard
   StartCountdownTimer(duration: duration.Duration)
@@ -63,6 +71,7 @@ pub fn start_link(
       board:,
       countdown_timer: option.None,
       subscribers: dict.new(),
+      viewer_nicknames_dict: dict.new(),
       stale_timer: option.None,
       subject: subject,
     )
@@ -215,21 +224,33 @@ fn handle_message(
       |> handle_board_result(state)
     }
 
-    Subscribe(id, client) -> {
-      let subscribers = dict.insert(state.subscribers, id, client)
-      let next_state =
-        State(..state, subscribers:)
-        |> stop_stale_timer()
-      actor.continue(next_state)
+    Subscribe(id, subscriber) -> {
+      let subscribers = dict.insert(state.subscribers, id, subscriber)
+      let viewer_nicknames_dict =
+        dict.upsert(
+          state.viewer_nicknames_dict,
+          subscriber.user_id,
+          fn(nickname) {
+            case nickname {
+              option.Some(n) -> n
+              option.None -> generate_nickname()
+            }
+          },
+        )
+
+      State(..state, subscribers:, viewer_nicknames_dict:)
+      |> stop_stale_timer()
+      |> broadcast_snapshot()
+      |> actor.continue()
     }
 
     Unsubscribe(id) -> {
       let subscribers = dict.delete(state.subscribers, id)
-      let next_state =
-        State(..state, subscribers:)
-        |> start_stale_timer_if_no_subscribers()
 
-      actor.continue(next_state)
+      State(..state, subscribers:)
+      |> start_stale_timer_if_no_subscribers()
+      |> broadcast_snapshot()
+      |> actor.continue()
     }
 
     DeleteBoard -> actor.stop()
@@ -269,6 +290,13 @@ fn handle_message(
       |> actor.continue()
     }
   }
+}
+
+fn generate_nickname() -> String {
+  friendly_id.new_generator()
+  |> friendly_id.set_generator_separator(" ")
+  |> friendly_id.set_generator_transform_fn(string.capitalise)
+  |> friendly_id.generate()
 }
 
 fn do_add_card(
@@ -419,20 +447,37 @@ fn make_snapshot(state: State) -> shared_message.BoardSnapshot {
   shared_message.BoardSnapshot(
     board: state.board,
     countdown_timer: option.map(state.countdown_timer, fn(ct) { ct.timer }),
+    viewer_nickames: get_viewer_nicknames(state),
   )
+}
+
+fn get_viewer_nicknames(state: State) -> List(String) {
+  state.subscribers
+  |> dict.values
+  |> list.map(fn(sub) { sub.user_id })
+  |> list.unique
+  |> list.filter_map(fn(user_id) {
+    dict.get(state.viewer_nicknames_dict, user_id)
+  })
+  |> list.sort(by: string.compare)
 }
 
 fn broadcast_snapshot(state: State) -> State {
   let snapshot = make_snapshot(state)
   let msg = shared_message.ApiReturnedBoardSnapshot(snapshot)
 
-  dict.each(state.subscribers, fn(_, sub) { process.send(sub, msg) })
+  dict.each(state.subscribers, fn(_, subscriber) {
+    process.send(subscriber.client, msg)
+  })
   state
 }
 
 fn broadcast_error(state: State, error_message: String) -> State {
   dict.each(state.subscribers, fn(_, sub_subject) {
-    process.send(sub_subject, shared_message.ApiReturnedError(error_message))
+    process.send(
+      sub_subject.client,
+      shared_message.ApiReturnedError(error_message),
+    )
   })
   state
 }
