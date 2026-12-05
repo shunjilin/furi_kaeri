@@ -23,6 +23,7 @@ const icons = [
   "🐼",
   "🐨",
   "🐤",
+  "🐧",
 ]
 
 const predicates = [
