@@ -283,7 +283,7 @@ fn layout(
       html.title([], "Furi Kaeri - " <> title_suffix),
       ..page_specific_head
     ]),
-    html.body([attribute.style("height", "100dvh")], body_content),
+    html.body([], body_content),
   ])
   |> element.to_document_string_tree
   |> bytes_tree.from_string_tree
