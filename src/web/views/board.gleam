@@ -808,43 +808,40 @@ fn render_add_card(lane_id: lane.LaneId, form_version: Int) -> Element(Msg) {
   let lane.LaneId(lane_id_as_uuid) = lane_id
   let lane_id_as_string = uuid.to_string(lane_id_as_uuid)
   let field_name = lane_id_as_string <> "draft"
-  let key = "form-" <> int.to_string(form_version)
+  let form_id = "form-" <> int.to_string(form_version)
 
-  keyed.div([], [
-    #(
-      // This is to forces refresh on submit, see UserAddedCard.
-      key,
-      html.form(
-        [
-          attribute.class("card"),
-          attribute.id(key),
-          event.on_submit(fn(form_data) {
-            let content = case list.key_find(form_data, field_name) {
-              Ok(c) -> c
-              Error(_) -> ""
-            }
-            UserAddedCard(lane_id, content:)
-          }),
-        ],
-        [
-          html.textarea(
-            [
-              attribute.id(field_name),
-              attribute.name(field_name),
-              attribute.aria_label("Draft Card"),
-              attribute.required(True),
-              attribute.placeholder("Add a card..."),
-              attribute.rows(3),
-            ],
-            "",
-          ),
-          html.div([attribute.class("card__actions")], [
-            html.button([attribute.class("button"), attribute.type_("submit")], [
-              html.text("Submit"),
-            ]),
+  element.element("ctrl-submit", [], [
+    html.form(
+      [
+        attribute.class("card"),
+        attribute.id(form_id),
+        attribute.attribute("data-ctrl-submit", "true"),
+        event.on_submit(fn(form_data) {
+          let content = case list.key_find(form_data, field_name) {
+            Ok(c) -> c
+            Error(_) -> ""
+          }
+          UserAddedCard(lane_id, content:)
+        }),
+      ],
+      [
+        html.textarea(
+          [
+            attribute.id(field_name),
+            attribute.name(field_name),
+            attribute.aria_label("Draft Card"),
+            attribute.required(True),
+            attribute.placeholder("Add a card..."),
+            attribute.rows(3),
+          ],
+          "",
+        ),
+        html.div([attribute.class("card__actions")], [
+          html.button([attribute.class("button"), attribute.type_("submit")], [
+            html.text("Submit"),
           ]),
-        ],
-      ),
+        ]),
+      ],
     ),
   ])
 }

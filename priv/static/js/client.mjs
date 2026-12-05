@@ -1,3 +1,43 @@
+class CtrlSubmit extends HTMLElement {
+    connectedCallback() {
+        this.addEventListener('keydown', this.handleKeyDown);
+        this.addEventListener('submit', this.handleSubmit);
+    }
+
+    disconnectedCallback() {
+        this.removeEventListener('keydown', this.handleKeyDown);
+        this.removeEventListener('submit', this.handleSubmit);
+    }
+
+    handleKeyDown = (event) => {
+        if (event.key !== 'Enter') return;
+        if (!event.ctrlKey && !event.metaKey) return;
+        if (event.isComposing) return;
+
+        const form = this.querySelector('form') || this.closest('form');
+        if (!form) return;
+
+        event.preventDefault();
+        form.requestSubmit();
+    };
+
+    handleSubmit = (event) => {
+
+        const form = event.target instanceof HTMLFormElement
+            ? event.target
+            : this.querySelector('form');
+        if (!form) return;
+
+        queueMicrotask(() => {
+            form.querySelectorAll('textarea').forEach((el) => {
+                el.value = '';
+            });
+        });
+    };
+}
+
+customElements.define('ctrl-submit', CtrlSubmit);
+
 class ConfirmAction extends HTMLElement {
     constructor() {
         super();
