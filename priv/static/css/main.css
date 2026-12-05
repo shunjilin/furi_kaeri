@@ -190,9 +190,14 @@ h2 {
 .box {
     padding: var(--padding, var(--box-padding));
     border-color: var(--color-border);
+    border-radius: var(--border-radius);
     border-style: solid;
     border-width: var(--border-width);
     background-color: var(--background-color, var(--color-bg-surface));
+}
+
+.box[data-background="secondary"] {
+    background-color: var(--color-bg-secondary);
 }
 
 .center {

@@ -557,7 +557,10 @@ fn view(model: Model) -> Element(Msg) {
     render_alerts(model.alerts),
     html.div([attribute.class("board with-sidebar")], [
       html.div(
-        [attribute.class("box stack")],
+        [
+          attribute.class("box stack"),
+          attribute.data("background", "secondary"),
+        ],
         list.map(board_view.viewer_nicknames, fn(nickname) {
           html.p([], [html.text(nickname)])
         }),
