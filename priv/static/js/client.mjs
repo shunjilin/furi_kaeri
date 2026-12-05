@@ -14,7 +14,7 @@ class CtrlSubmit extends HTMLElement {
         if (!event.ctrlKey && !event.metaKey) return;
         if (event.isComposing) return;
 
-        const form = this.querySelector('form') || this.closest('form');
+        const form = this.querySelector('form');
         if (!form) return;
 
         event.preventDefault();
@@ -22,10 +22,7 @@ class CtrlSubmit extends HTMLElement {
     };
 
     handleSubmit = (event) => {
-
-        const form = event.target instanceof HTMLFormElement
-            ? event.target
-            : this.querySelector('form');
+        const form = event.target;
         if (!form) return;
 
         queueMicrotask(() => {
