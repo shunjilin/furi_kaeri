@@ -555,145 +555,152 @@ fn view(model: Model) -> Element(Msg) {
 
   html.div([], [
     render_alerts(model.alerts),
-    html.div([], [html.text(string.join(board_view.viewer_nicknames, ","))]),
-    html.div([attribute.class("board stack horizontal-center")], [
-      html.div([attribute.class("heading")], [
-        html.h1([], [html.text(board_view.title)]),
-        case board.phase(model.board) {
-          board.DraftBoard(_) ->
-            element.element(
-              "confirm-action",
-              [
-                attribute.attribute(
-                  "message",
-                  "Are you ready to reveal the board's contents?",
-                ),
-              ],
-              [
-                html.button(
-                  [
-                    attribute.class("button"),
-
-                    event.on_click(UserRevealedBoardContents),
-                  ],
-                  [html.text("Reveal Card Contents")],
-                ),
-              ],
-            )
-
-          board.ReviewBoard(_) ->
-            html.div([attribute.class("cluster")], [
-              element.element(
-                "confirm-action",
-                [
-                  attribute.attribute(
-                    "message",
-                    "Are you sure you want to hide contents and go back to draft?",
-                  ),
-                ],
-                [
-                  html.button(
-                    [
-                      attribute.class("button"),
-                      attribute.data("type", "delete"),
-                      event.on_click(UserHidBoardContents),
-                    ],
-                    [html.text("Hide Content")],
-                  ),
-                ],
-              ),
-              element.element(
-                "confirm-action",
-                [
-                  attribute.attribute(
-                    "message",
-                    "Are you ready to start voting?",
-                  ),
-                ],
-                [
-                  html.button(
-                    [
-                      attribute.class("button"),
-
-                      event.on_click(UserStartedVoting),
-                    ],
-                    [html.text("Start Voting")],
-                  ),
-                ],
-              ),
-            ])
-
-          board.VotingBoard(_) ->
-            html.div([attribute.class("cluster")], [
-              element.element(
-                "confirm-action",
-                [
-                  attribute.attribute(
-                    "message",
-                    "Are you sure you want to stop voting? This will remove all votes.",
-                  ),
-                ],
-                [
-                  html.button(
-                    [
-                      attribute.class("button"),
-                      attribute.data("type", "delete"),
-                      event.on_click(UserStoppedVoting),
-                    ],
-                    [html.text("Stop Voting")],
-                  ),
-                ],
-              ),
-              element.element(
-                "confirm-action",
-                [
-                  attribute.attribute(
-                    "message",
-                    "Are you ready to reveal all votes?",
-                  ),
-                ],
-                [
-                  html.button(
-                    [
-                      attribute.class("button"),
-
-                      event.on_click(UserRevealedVotes),
-                    ],
-                    [html.text("Reveal Votes")],
-                  ),
-                ],
-              ),
-            ])
-
-          board.TallyBoard(_) ->
-            element.element(
-              "confirm-action",
-              [
-                attribute.attribute(
-                  "message",
-                  "Are you sure you want to hide votes?",
-                ),
-              ],
-              [
-                html.button(
-                  [
-                    attribute.class("button"),
-                    attribute.data("type", "delete"),
-                    event.on_click(UserHidVotes),
-                  ],
-                  [html.text("Hide Votes")],
-                ),
-              ],
-            )
-        },
-      ]),
-      html.div([attribute.class("countdown-timer")], [
-        render_countdown_timer(model.countdown_timer),
-      ]),
+    html.div([attribute.class("board with-sidebar")], [
       html.div(
-        [attribute.class("cluster")],
-        list.map(board_view.lanes, render_lane),
+        [attribute.class("box stack")],
+        list.map(board_view.viewer_nicknames, fn(nickname) {
+          html.p([], [html.text(nickname)])
+        }),
       ),
+      html.div([attribute.class("stack horizontal-center")], [
+        html.div([attribute.class("heading")], [
+          html.h1([], [html.text(board_view.title)]),
+          case board.phase(model.board) {
+            board.DraftBoard(_) ->
+              element.element(
+                "confirm-action",
+                [
+                  attribute.attribute(
+                    "message",
+                    "Are you ready to reveal the board's contents?",
+                  ),
+                ],
+                [
+                  html.button(
+                    [
+                      attribute.class("button"),
+
+                      event.on_click(UserRevealedBoardContents),
+                    ],
+                    [html.text("Reveal Card Contents")],
+                  ),
+                ],
+              )
+
+            board.ReviewBoard(_) ->
+              html.div([attribute.class("cluster")], [
+                element.element(
+                  "confirm-action",
+                  [
+                    attribute.attribute(
+                      "message",
+                      "Are you sure you want to hide contents and go back to draft?",
+                    ),
+                  ],
+                  [
+                    html.button(
+                      [
+                        attribute.class("button"),
+                        attribute.data("type", "delete"),
+                        event.on_click(UserHidBoardContents),
+                      ],
+                      [html.text("Hide Content")],
+                    ),
+                  ],
+                ),
+                element.element(
+                  "confirm-action",
+                  [
+                    attribute.attribute(
+                      "message",
+                      "Are you ready to start voting?",
+                    ),
+                  ],
+                  [
+                    html.button(
+                      [
+                        attribute.class("button"),
+
+                        event.on_click(UserStartedVoting),
+                      ],
+                      [html.text("Start Voting")],
+                    ),
+                  ],
+                ),
+              ])
+
+            board.VotingBoard(_) ->
+              html.div([attribute.class("cluster")], [
+                element.element(
+                  "confirm-action",
+                  [
+                    attribute.attribute(
+                      "message",
+                      "Are you sure you want to stop voting? This will remove all votes.",
+                    ),
+                  ],
+                  [
+                    html.button(
+                      [
+                        attribute.class("button"),
+                        attribute.data("type", "delete"),
+                        event.on_click(UserStoppedVoting),
+                      ],
+                      [html.text("Stop Voting")],
+                    ),
+                  ],
+                ),
+                element.element(
+                  "confirm-action",
+                  [
+                    attribute.attribute(
+                      "message",
+                      "Are you ready to reveal all votes?",
+                    ),
+                  ],
+                  [
+                    html.button(
+                      [
+                        attribute.class("button"),
+
+                        event.on_click(UserRevealedVotes),
+                      ],
+                      [html.text("Reveal Votes")],
+                    ),
+                  ],
+                ),
+              ])
+
+            board.TallyBoard(_) ->
+              element.element(
+                "confirm-action",
+                [
+                  attribute.attribute(
+                    "message",
+                    "Are you sure you want to hide votes?",
+                  ),
+                ],
+                [
+                  html.button(
+                    [
+                      attribute.class("button"),
+                      attribute.data("type", "delete"),
+                      event.on_click(UserHidVotes),
+                    ],
+                    [html.text("Hide Votes")],
+                  ),
+                ],
+              )
+          },
+        ]),
+        html.div([attribute.class("countdown-timer")], [
+          render_countdown_timer(model.countdown_timer),
+        ]),
+        html.div(
+          [attribute.class("cluster horizontal-center")],
+          list.map(board_view.lanes, render_lane),
+        ),
+      ]),
     ]),
   ])
 }

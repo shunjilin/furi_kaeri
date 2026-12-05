@@ -131,7 +131,7 @@ h6 {
 
 @media (prefers-color-scheme: dark) {
     :root {
-    --color-text: #ffffff;
+        --color-text: #ffffff;
         --color-text-inverse: #000000;
 
         --color-bg: #1c2b39;
@@ -205,6 +205,24 @@ h2 {
 .horizontal-center {
     margin-inline: auto;
     width: fit-content;
+}
+
+.with-sidebar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    align-items: flex-start;
+}
+
+.with-sidebar> :first-child {
+    flex-grow: 1;
+    flex-basis: 20rem;
+}
+
+.with-sidebar> :last-child {
+    flex-basis: 0;
+    flex-grow: 999;
+    min-inline-size: 50%;
 }
 
 /* 
@@ -331,4 +349,3 @@ textarea {
     padding: var(--space-6) var(--space-4);
     box-shadow: var(--shadow-md);
 }
-
