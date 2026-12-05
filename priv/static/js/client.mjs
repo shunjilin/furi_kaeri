@@ -1,4 +1,7 @@
 class ConfirmAction extends HTMLElement {
+    constructor() {
+        super();
+    }
     connectedCallback() {
         this.addEventListener('click', this.handleEvent, true);
     }
@@ -17,6 +20,9 @@ class ConfirmAction extends HTMLElement {
 customElements.define('confirm-action', ConfirmAction);
 
 class DraggableItem extends HTMLElement {
+    constructor() {
+        super();
+    }
     connectedCallback() {
         this.setAttribute('draggable', 'true');
         this.addEventListener('dragstart', this.handleDragStart);
@@ -34,6 +40,9 @@ customElements.define('draggable-item', DraggableItem);
 
 
 class DropZone extends HTMLElement {
+    constructor() {
+        super();
+    }
     connectedCallback() {
         this.addEventListener('dragover', this.handleDragOver);
     }
@@ -46,6 +55,9 @@ customElements.define('drop-zone', DropZone);
 
 
 class ConfirmDrop extends HTMLElement {
+    constructor() {
+        super();
+    }
     connectedCallback() {
         this.addEventListener('drop', this.handleDrop, true);
     }
@@ -87,6 +99,9 @@ class ConfirmDrop extends HTMLElement {
 customElements.define('confirm-drop', ConfirmDrop);
 
 class AppTimer extends HTMLElement {
+    constructor() {
+        super();
+    }
     connectedCallback() {
         this.secondsLeft = parseInt(this.getAttribute('seconds'), 10) || 0;
 
