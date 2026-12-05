@@ -23,7 +23,6 @@ import lustre/attribute
 import lustre/effect.{type Effect}
 import lustre/element.{type Element}
 import lustre/element/html
-import lustre/element/keyed
 import lustre/event
 import lustre/server_component
 import web/api/board as board_api
