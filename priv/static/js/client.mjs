@@ -109,9 +109,6 @@ class ConfirmDrop extends HTMLElement {
         const target = event.target.closest('[id]');
         const targetId = target ? target.id : '';
 
-        console.log(targetId)
-        console.log(sourceId)
-
         if (sourceId === targetId) {
             event.preventDefault();
             event.stopPropagation();
