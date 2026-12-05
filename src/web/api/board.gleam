@@ -6,7 +6,6 @@ import domain/user
 import domain/values/non_empty_list
 import domain/values/non_empty_string
 import domain/vote
-import friendly_id
 import gleam/dict
 import gleam/erlang/process.{type Subject}
 import gleam/list
@@ -17,6 +16,7 @@ import gleam/string
 import gleam/time/duration
 import gleam/time/timestamp
 import web/shared_message
+import web/utils
 
 pub type CountdownTimer {
   CountdownTimer(timer: timer.Timer, process_timer: process.Timer)
@@ -233,7 +233,7 @@ fn handle_message(
           fn(nickname) {
             case nickname {
               option.Some(n) -> n
-              option.None -> generate_nickname()
+              option.None -> utils.generate_nickname()
             }
           },
         )
@@ -290,13 +290,6 @@ fn handle_message(
       |> actor.continue()
     }
   }
-}
-
-fn generate_nickname() -> String {
-  friendly_id.new_generator()
-  |> friendly_id.set_generator_separator(" ")
-  |> friendly_id.set_generator_transform_fn(string.capitalise)
-  |> friendly_id.generate()
 }
 
 fn do_add_card(
