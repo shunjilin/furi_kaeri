@@ -85,7 +85,7 @@ h6 {
     --font-accent: 'Bradley Hand', 'Segoe Print', Chilanka, cursive;
     --color-scheme: light dark;
 
-    color-scheme: var(--color-scheme);
+    color-scheme: var(--color-scheme, "light dark");
     --font-family: var(--font-system);
 
 
@@ -136,7 +136,7 @@ h6 {
 
 
 body {
-    font-family: var(--font-family);
+    font-family: var(--font-family, var(--font-system));
     font-size: var(--text-base);
     line-height: var(--leading-normal);
     color: var(--color-text);
