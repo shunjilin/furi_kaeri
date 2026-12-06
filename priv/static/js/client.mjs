@@ -1,4 +1,3 @@
-
 class RootCssVar extends HTMLElement {
     constructor() {
         super();
