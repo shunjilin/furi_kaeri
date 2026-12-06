@@ -785,6 +785,7 @@ fn render_alerts(alerts: List(Alert)) -> Element(Msg) {
           [
             attribute.class("icon-button"),
             attribute.type_("button"),
+            attribute.aria_label("Close"),
             event.on_click(UserRemovedAlert(index)),
           ],
           [icons.icon_x([])],
