@@ -17,7 +17,7 @@ import web/shared_message
 import web/utils
 
 pub type CountdownTimer {
-  CountdownTimer(timer: timer.Timer, process_timer: process.Timer)
+  CountdownTimer(timer: timer.Timer)
 }
 
 pub type Subscriber {
@@ -264,15 +264,7 @@ fn handle_message(
             "Timer duration is too long (must be less than 1 hour)."
         }
       })
-      |> result.map(fn(valid_timer) {
-        let process_timer =
-          process.send_after(
-            clean_state.subject,
-            duration.to_milliseconds(duration),
-            CountdownFinished,
-          )
-        CountdownTimer(timer: valid_timer, process_timer:)
-      })
+      |> result.map(fn(valid_timer) { CountdownTimer(timer: valid_timer) })
       |> handle_timer_result(clean_state)
     }
     StopCountdownTimer -> {
@@ -382,8 +374,7 @@ fn start_stale_timer_if_no_subscribers(state: State) {
 
 fn stop_countdown_timer(state: State) -> State {
   case state.countdown_timer {
-    option.Some(active_timer) -> {
-      process.cancel_timer(active_timer.process_timer)
+    option.Some(_active_timer) -> {
       State(..state, countdown_timer: option.None)
     }
     option.None -> state

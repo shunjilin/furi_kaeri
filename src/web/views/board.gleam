@@ -11,7 +11,6 @@ import gleam/dynamic/decode
 import gleam/erlang/process.{type Subject}
 import gleam/float
 import gleam/int
-import gleam/json
 import gleam/list
 import gleam/option
 import gleam/order
@@ -148,6 +147,7 @@ pub opaque type Msg {
   UserStoppedCountdownTimer
   UserRemovedAlert(index: Int)
   UserSetSort(sort: Sort)
+  CountdownEndedTimer
 }
 
 pub fn component(
@@ -395,20 +395,19 @@ fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       #(Model(..model, sort:), effect.none())
     }
 
+    CountdownEndedTimer -> {
+      #(
+        Model(
+          ..model,
+          countdown_timer: InputCountdownTimer(default_countdown_minutes),
+        ),
+        effect.none(),
+      )
+    }
+
     AppReceivedSharedMsg(shared_message.ApiReturnedBoardSnapshot(snapshot)) -> {
       let next_countdown_timer = get_countdown_timer_from_snapshot(snapshot)
 
-      let run_cmd = case model.countdown_timer, next_countdown_timer {
-        InputCountdownTimer(_), ActiveCountdownTimer(_) -> {
-          event.emit("countdown-started", json.object([]))
-        }
-
-        ActiveCountdownTimer(_), InputCountdownTimer(_) -> {
-          event.emit("countdown-stopped", json.object([]))
-        }
-
-        _, _ -> effect.none()
-      }
       #(
         Model(
           ..model,
@@ -416,7 +415,7 @@ fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
           viewer_nicknames_dict: snapshot.viewer_nicknames_dict,
           countdown_timer: next_countdown_timer,
         ),
-        run_cmd,
+        effect.none(),
       )
     }
 
@@ -432,9 +431,17 @@ fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
   }
 }
 
-fn get_countdown_timer_from_snapshot(snapshot: shared_message.BoardSnapshot) {
+fn get_countdown_timer_from_snapshot(
+  snapshot: shared_message.BoardSnapshot,
+) -> CountdownTimer {
   case snapshot.countdown_timer {
-    option.Some(timer) -> ActiveCountdownTimer(timer)
+    option.Some(timer) -> {
+      case timer |> timer.duration_remaining() |> duration.to_milliseconds {
+        remaining if remaining <= 0 ->
+          InputCountdownTimer(default_countdown_minutes)
+        _ -> ActiveCountdownTimer(timer)
+      }
+    }
     option.None -> InputCountdownTimer(default_countdown_minutes)
   }
 }
@@ -766,7 +773,6 @@ fn view(model: Model) -> Element(Msg) {
                     html.button(
                       [
                         attribute.class("button"),
-
                         event.on_click(UserRevealedVotes),
                       ],
                       [html.text("Reveal Votes")],
@@ -865,7 +871,10 @@ fn render_countdown_timer(countdown_timer: CountdownTimer) -> Element(Msg) {
       html.div([attribute.class("countdown-timer__timer")], [
         element.element(
           "app-timer",
-          [attribute.attribute("seconds", int.to_string(seconds_left))],
+          [
+            attribute.attribute("seconds", int.to_string(seconds_left)),
+            event.on("timer-ended", decode.success(CountdownEndedTimer)),
+          ],
           [],
         ),
         html.button(

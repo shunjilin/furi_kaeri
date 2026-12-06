@@ -149,8 +149,6 @@ class ConfirmDrop extends HTMLElement {
             event.stopPropagation();
         }
 
-        console.log("Dispatch")
-
         this.dispatchEvent(new CustomEvent('card-merged', {
             bubbles: true,
             composed: true,
@@ -188,6 +186,10 @@ class AppTimer extends HTMLElement {
         this.updateDisplay(remaining);
 
         if (remaining <= 0) {
+            this.dispatchEvent(new CustomEvent('timer-ended', {
+                bubbles: true,
+                composed: true
+            }));
             clearInterval(this.timer);
         }
     }
