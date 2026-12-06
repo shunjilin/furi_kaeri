@@ -588,10 +588,47 @@ fn view(model: Model) -> Element(Msg) {
           attribute.data("background", "secondary"),
         ],
         [
-          html.h3([attribute.class("")], [html.text("Participants")]),
-          ..list.map(board_view.viewer_nicknames, fn(nickname) {
-            html.p([], [html.text(nickname)])
-          })
+          html.section([attribute.class("stack")], [
+            html.h3([attribute.class("")], [html.text("Settings")]),
+            element.element("root-css-var", [attribute.class("cluster")], [
+              html.label([attribute.for("color-scheme")], [
+                html.text("Color Scheme"),
+              ]),
+              html.select(
+                [
+                  attribute.name("color-scheme"),
+                  attribute.data("var", "--color-scheme"),
+                ],
+                [
+                  html.option([attribute.value("light dark")], "System"),
+                  html.option([attribute.value("light")], "Light"),
+                  html.option([attribute.value("dark")], "Dark"),
+                ],
+              ),
+            ]),
+            element.element("root-css-var", [attribute.class("cluster")], [
+              html.label([attribute.for("font-family")], [
+                html.text("Font Family"),
+              ]),
+              html.select(
+                [
+                  attribute.name("font-family"),
+                  attribute.data("var", "--font-family"),
+                ],
+                [
+                  html.option([attribute.value("var(--font-system)")], "System"),
+                  html.option([attribute.value("var(--font-accent)")], "Accent"),
+                  html.option([attribute.value("var(--font-mono)")], "Mono"),
+                ],
+              ),
+            ]),
+          ]),
+          html.section([attribute.class("stack")], [
+            html.h3([attribute.class("")], [html.text("Participants")]),
+            ..list.map(board_view.viewer_nicknames, fn(nickname) {
+              html.p([], [html.text(nickname)])
+            })
+          ]),
         ],
       ),
       html.div([attribute.class("stack horizontal-center")], [

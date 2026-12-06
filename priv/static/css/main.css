@@ -80,9 +80,14 @@ h6 {
     Tokens / Defaults
 */
 :root {
-    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-system: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
     --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-    --font-accent: 'Segoe Print', 'Bradley Hand', Chilanka, TSCu_Comic, casual, cursive;
+    --font-accent: 'Bradley Hand', 'Segoe Print', Chilanka, cursive;
+    --color-scheme: light dark;
+
+    color-scheme: var(--color-scheme);
+    --font-family: var(--font-system);
+
 
     --text-xs: 0.75rem;
     --text-sm: 0.875rem;
@@ -102,20 +107,20 @@ h6 {
     --space-6: 1.5rem;
     --space-8: 2rem;
 
-    --color-text: #000000;
-    --color-text-inverse: #ffffff;
+    --color-text: light-dark(#000000, #ffffff);
+    --color-text-inverse: light-dark(#ffffff, #000000);
 
-    --color-bg: #c4ddf6;
-    --color-bg-secondary: #e7dcdc;
-    --color-bg-secondary-tint: #d6c0c0;
-    --color-bg-tertiary: #edf3d8;
+    --color-bg: light-dark(#c4ddf6, #1c2b39);
+    --color-bg-secondary: light-dark(#e7dcdc, #392a3c);
+    --color-bg-secondary-tint: light-dark(#d6c0c0, #423146);
+    --color-bg-tertiary: light-dark(#edf3d8, #2e3621);
 
-    --color-primary: #1d4980;
-    --color-secondary: #ffc187ce;
-    --color-alert: #bd1d3d;
-    --color-alert-secondary: #f1b2bd;
+    --color-primary: light-dark(#1d4980, #b1d2f5);
+    --color-secondary: light-dark(#ffc187ce, #ffda61);
+    --color-alert: light-dark(#bd1d3d, #fca5a5);
+    --color-alert-secondary: light-dark(#f1b2bd, #7f1d1d);
 
-    --color-border: #202327;
+    --color-border: light-dark(#202327, #dfdcd8);
     --border-thin: 1px solid;
     --border-radius: 4px;
 
@@ -129,27 +134,9 @@ h6 {
     --shadow-xl: 0 8px 24px 3px rgba(21, 21, 21, 0.35);
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --color-text: #ffffff;
-        --color-text-inverse: #000000;
-
-        --color-bg: #1c2b39;
-        --color-bg-secondary: #392a3c;
-        --color-bg-secondary-tint: #423146;
-        --color-bg-tertiary: #2e3621;
-
-        --color-primary: #b1d2f5;
-        --color-secondary: #ffda61;
-        --color-alert: #fca5a5;
-        --color-alert-secondary: #7F1D1D;
-
-        --color-border: #dfdcd8;
-    }
-}
 
 body {
-    font-family: var(--font-accent);
+    font-family: var(--font-family);
     font-size: var(--text-base);
     line-height: var(--leading-normal);
     color: var(--color-text);
@@ -321,6 +308,7 @@ button.button {
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--border-radius);
     background-color: var(--color-secondary);
+    color: var(--color-text-inverse);
     width: fit-content;
 }
 

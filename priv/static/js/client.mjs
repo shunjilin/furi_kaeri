@@ -1,4 +1,33 @@
+
+class RootCssVar extends HTMLElement {
+    constructor() {
+        super();
+    }
+    connectedCallback() {
+        this.addEventListener('change', this.handleChange);
+    }
+
+    disconnectedCallback() {
+        this.removeEventListener('change', this.handleChange);
+    }
+
+    handleChange = (event) => {
+        const select = event.target.closest('select[data-var]');
+        if (!select) return;
+
+        const propName = select.dataset.var.trim();
+        const value = select.value
+
+        document.documentElement.style.setProperty(propName, value);
+    };
+}
+
+customElements.define('root-css-var', RootCssVar);
+
 class CtrlSubmit extends HTMLElement {
+    constructor() {
+        super();
+    }
     connectedCallback() {
         this.addEventListener('keydown', this.handleKeyDown);
         this.addEventListener('submit', this.handleSubmit);
