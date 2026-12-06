@@ -8,11 +8,9 @@ import domain/values/non_empty_string
 import domain/vote
 import gleam/dict
 import gleam/erlang/process.{type Subject}
-import gleam/list
 import gleam/option
 import gleam/otp/actor
 import gleam/result
-import gleam/string
 import gleam/time/duration
 import gleam/time/timestamp
 import web/shared_message

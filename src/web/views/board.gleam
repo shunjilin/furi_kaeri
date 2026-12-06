@@ -587,9 +587,12 @@ fn view(model: Model) -> Element(Msg) {
           attribute.class("box stack"),
           attribute.data("background", "secondary"),
         ],
-        list.map(board_view.viewer_nicknames, fn(nickname) {
-          html.p([], [html.text(nickname)])
-        }),
+        [
+          html.h3([attribute.class("")], [html.text("Participants")]),
+          ..list.map(board_view.viewer_nicknames, fn(nickname) {
+            html.p([], [html.text(nickname)])
+          })
+        ],
       ),
       html.div([attribute.class("stack horizontal-center")], [
         html.div([attribute.class("heading")], [
