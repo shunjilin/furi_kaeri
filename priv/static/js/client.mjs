@@ -165,33 +165,39 @@ class AppTimer extends HTMLElement {
         super();
     }
     connectedCallback() {
-        this.secondsLeft = parseInt(this.getAttribute('seconds'), 10) || 0;
+        const initialSeconds = Math.max(0, parseInt(this.getAttribute('seconds'), 10) || 0);
+        this.endTime = Date.now() + initialSeconds * 1000;
 
-        this.innerHTML = `
-      <time datetime="PT${this.secondsLeft}S" aria-atomic="true"></time>
-    `;
+        this.innerHTML = `<time aria-atomic="true"></time>`;
         this.timeEl = this.querySelector('time');
 
-        this.updateDisplay();
-
-        this.timer = setInterval(() => {
-            if (this.secondsLeft > 0) {
-                this.secondsLeft--;
-                this.updateDisplay();
-            } else {
-                clearInterval(this.timer);
-            }
-        }, 1000);
+        this.tick();
+        this.timer = setInterval(() => this.tick(), 250);
     }
 
     disconnectedCallback() {
         clearInterval(this.timer);
     }
 
-    updateDisplay() {
-        const mins = Math.floor(this.secondsLeft / 60);
-        const secs = this.secondsLeft % 60;
-        this.timeEl.innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    getRemainingSeconds() {
+        return Math.max(0, Math.ceil((this.endTime - Date.now()) / 1000));
+    }
+
+    tick() {
+        const remaining = this.getRemainingSeconds();
+        this.updateDisplay(remaining);
+
+        if (remaining <= 0) {
+            clearInterval(this.timer);
+        }
+    }
+
+    updateDisplay(secondsLeft) {
+        const mins = Math.floor(secondsLeft / 60);
+        const secs = secondsLeft % 60;
+
+        this.timeEl.dateTime = `PT${secondsLeft}S`;
+        this.timeEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
     }
 }
 
