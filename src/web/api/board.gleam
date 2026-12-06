@@ -440,19 +440,8 @@ fn make_snapshot(state: State) -> shared_message.BoardSnapshot {
   shared_message.BoardSnapshot(
     board: state.board,
     countdown_timer: option.map(state.countdown_timer, fn(ct) { ct.timer }),
-    viewer_nickames: get_viewer_nicknames(state),
+    viewer_nicknames_dict: state.viewer_nicknames_dict,
   )
-}
-
-fn get_viewer_nicknames(state: State) -> List(String) {
-  state.subscribers
-  |> dict.values
-  |> list.map(fn(sub) { sub.user_id })
-  |> list.unique
-  |> list.filter_map(fn(user_id) {
-    dict.get(state.viewer_nicknames_dict, user_id)
-  })
-  |> list.sort(by: string.compare)
 }
 
 fn broadcast_snapshot(state: State) -> State {

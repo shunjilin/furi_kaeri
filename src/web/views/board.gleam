@@ -98,7 +98,7 @@ pub type Alert {
 pub opaque type Model {
   Model(
     board: board.Board,
-    viewer_nicknames: List(String),
+    viewer_nicknames_dict: dict.Dict(user.UserId, String),
     cards_under_draft: CardsUnderDraft,
     cards_under_edit: CardsUnderEdit,
     card_under_drag: option.Option(CardUnderDrag),
@@ -137,11 +137,11 @@ pub fn component(
   manager: Subject(board_api.Message),
   user: user.User,
   board: board.Board,
-  viewer_nicknames: List(String),
+  viewer_nicknames_dict: dict.Dict(user.UserId, String),
   connection_id: String,
 ) -> lustre.App(Nil, Model, Msg) {
   lustre.application(
-    fn(_) { init(manager, user, board, viewer_nicknames, connection_id) },
+    fn(_) { init(manager, user, board, viewer_nicknames_dict, connection_id) },
     update,
     view,
   )
@@ -151,7 +151,7 @@ fn init(
   manager: Subject(board_api.Message),
   user: user.User,
   board: board.Board,
-  viewer_nicknames: List(String),
+  viewer_nicknames_dict: dict.Dict(user.UserId, String),
   connection_id: String,
 ) -> #(Model, Effect(Msg)) {
   let self = process.new_subject()
@@ -168,7 +168,7 @@ fn init(
   let model =
     Model(
       board:,
-      viewer_nicknames:,
+      viewer_nicknames_dict:,
       countdown_timer:,
       cards_under_draft: dict.new(),
       cards_under_edit: set.new(),
@@ -396,8 +396,8 @@ fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       #(
         Model(
           ..model,
-          viewer_nicknames: snapshot.viewer_nickames,
           board: snapshot.board,
+          viewer_nicknames_dict: snapshot.viewer_nicknames_dict,
           countdown_timer: next_countdown_timer,
         ),
         run_cmd,
@@ -464,7 +464,34 @@ fn build_view_projections(model: Model) -> BoardView {
       )
     })
 
-  BoardView(title:, lanes: lanes_view, viewer_nicknames: model.viewer_nicknames)
+  BoardView(
+    title:,
+    lanes: lanes_view,
+    viewer_nicknames: format_viewer_nicknames(
+      model.viewer_nicknames_dict,
+      user_id,
+    ),
+  )
+}
+
+/// Places the current users' nickname at the top of the list with an appended
+/// `(You)` suffix, and sorts the other users' nicknames in ascending order.
+fn format_viewer_nicknames(
+  viewer_nicknames_dict: dict.Dict(user.UserId, String),
+  user_id: user.UserId,
+) {
+  let sorted_kv =
+    viewer_nicknames_dict
+    |> dict.to_list
+    |> list.sort(by: fn(a, b) { string.compare(a.1, b.1) })
+
+  case list.key_pop(sorted_kv, user_id) {
+    Ok(#(current_user_nickname, other_nicknames)) -> [
+      current_user_nickname <> " (You)",
+      ..list.map(other_nicknames, fn(kv) { kv.1 })
+    ]
+    Error(Nil) -> list.map(sorted_kv, fn(kv) { kv.1 })
+  }
 }
 
 fn project_cards(

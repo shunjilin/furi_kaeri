@@ -328,13 +328,12 @@ fn serve_board_page(
             request: req,
             on_init: fn(_) {
               let connection_id = uuid.v7() |> uuid.to_string()
-
               let component =
                 board_view.component(
                   board_manager,
                   user,
                   snapshot.board,
-                  snapshot.viewer_nickames,
+                  snapshot.viewer_nicknames_dict,
                   connection_id,
                 )
               let assert Ok(runtime) =
