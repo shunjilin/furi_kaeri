@@ -15,7 +15,6 @@ import gleam/json
 import gleam/list
 import gleam/option
 import gleam/order
-import gleam/result
 import gleam/set
 import gleam/string
 import gleam/time/duration
@@ -87,7 +86,6 @@ pub type LaneView {
     title: String,
     cards: List(CardView),
     allow_adding: Bool,
-    form_version: Int,
   )
 }
 
@@ -124,7 +122,6 @@ pub opaque type Model {
     manager: Subject(board_api.Message),
     countdown_timer: CountdownTimer,
     alerts: List(Alert),
-    form_versions: dict.Dict(lane.LaneId, Int),
     sort: Sort,
   )
 }
@@ -196,7 +193,6 @@ fn init(
       manager: manager,
       card_under_drag: option.None,
       alerts: [],
-      form_versions: dict.new(),
       sort: NoSort,
     )
 
@@ -240,13 +236,7 @@ fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
           )
         })
       let cards_under_draft = dict.insert(model.cards_under_draft, lane_id, "")
-      // Increment the version counter for this lane to force a fresh input
-      // render, and empty the input.
-      let current_version =
-        dict.get(model.form_versions, lane_id) |> result.unwrap(0)
-      let form_versions =
-        dict.insert(model.form_versions, lane_id, current_version + 1)
-      #(Model(..model, cards_under_draft:, form_versions:), run_cmd)
+      #(Model(..model, cards_under_draft:), run_cmd)
     }
 
     UserEditedCard(lane_id, card_id, content) -> {
@@ -486,7 +476,6 @@ fn build_view_projections(model: Model) -> BoardView {
         title: lane |> lane.title() |> non_empty_string.to_string(),
         cards:,
         allow_adding:,
-        form_version: dict.get(model.form_versions, lane_id) |> result.unwrap(0),
       )
     })
 
@@ -928,7 +917,7 @@ fn render_lane(lane: LaneView) -> Element(Msg) {
     html.div([attribute.class("stack")], [
       html.h2([], [html.text(lane.title)]),
       case lane.allow_adding {
-        True -> render_add_card(lane.id, lane.form_version)
+        True -> render_add_card(lane.id)
         False -> element.none()
       },
       case lane.cards {
@@ -940,11 +929,11 @@ fn render_lane(lane: LaneView) -> Element(Msg) {
   ])
 }
 
-fn render_add_card(lane_id: lane.LaneId, form_version: Int) -> Element(Msg) {
+fn render_add_card(lane_id: lane.LaneId) -> Element(Msg) {
   let lane.LaneId(lane_id_as_uuid) = lane_id
   let lane_id_as_string = uuid.to_string(lane_id_as_uuid)
   let field_name = lane_id_as_string <> "draft"
-  let form_id = "form-" <> int.to_string(form_version)
+  let form_id = "form-" <> lane_id_as_string
 
   element.element("ctrl-submit", [], [
     html.form(
