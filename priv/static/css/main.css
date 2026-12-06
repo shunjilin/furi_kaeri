@@ -239,8 +239,8 @@ h3 {
     padding-block: var(--box-padding);
 }
 
-.countdown-timer {
-    padding-block: var(--box-padding);
+.tool-bar {
+     padding-block: var(--box-padding);
     display: flex;
     flex-direction: row-reverse;
 }

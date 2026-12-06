@@ -14,6 +14,7 @@ import gleam/int
 import gleam/json
 import gleam/list
 import gleam/option
+import gleam/order
 import gleam/result
 import gleam/set
 import gleam/string
@@ -44,6 +45,17 @@ pub type CardUnderDrag {
 
 pub type CardDroppedOn {
   CardDroppedOn(card_id: card.CardId)
+}
+
+fn card_view_id_string(card_view: CardView) -> String {
+  let card.CardId(card_id_as_uuid) = case card_view {
+    ShowCardView(id:, ..)
+    | EditCardView(id:, ..)
+    | ReviewCardView(id:, ..)
+    | VotingCardView(id:, ..)
+    | TalliedCardView(id:, ..) -> id
+  }
+  uuid.to_string(card_id_as_uuid)
 }
 
 pub type CardView {
@@ -96,6 +108,11 @@ pub type Alert {
   ErrorAlert(message: String)
 }
 
+type Sort {
+  NoSort
+  PopularFirst
+}
+
 pub opaque type Model {
   Model(
     board: board.Board,
@@ -108,6 +125,7 @@ pub opaque type Model {
     countdown_timer: CountdownTimer,
     alerts: List(Alert),
     form_versions: dict.Dict(lane.LaneId, Int),
+    sort: Sort,
   )
 }
 
@@ -132,6 +150,7 @@ pub opaque type Msg {
   UserChangedCountdownTimerInput(minutes: Int)
   UserStoppedCountdownTimer
   UserRemovedAlert(index: Int)
+  UserSetSort(sort: Sort)
 }
 
 pub fn component(
@@ -178,6 +197,7 @@ fn init(
       card_under_drag: option.None,
       alerts: [],
       form_versions: dict.new(),
+      sort: NoSort,
     )
 
   let pubsub_effect = {
@@ -380,6 +400,11 @@ fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       #(Model(..model, alerts:), effect.none())
     }
 
+    UserSetSort(sort) -> {
+      // This is local state at the moment.
+      #(Model(..model, sort:), effect.none())
+    }
+
     AppReceivedSharedMsg(shared_message.ApiReturnedBoardSnapshot(snapshot)) -> {
       let next_countdown_timer = get_countdown_timer_from_snapshot(snapshot)
 
@@ -505,6 +530,26 @@ fn project_cards(
   dict.values(cards_dict)
   |> list.filter(fn(entry) { entry.0 == lane_id })
   |> list.map(fn(entry) { mapper(entry.1, lane_id, model, user_id) })
+  |> maybe_sort_cards(model.sort)
+}
+
+fn maybe_sort_cards(cards: List(CardView), sort: Sort) -> List(CardView) {
+  list.sort(cards, fn(a, b) {
+    let a_id = card_view_id_string(a)
+    let b_id = card_view_id_string(b)
+    case a, b, sort {
+      TalliedCardView(vote_count: a_vote, ..),
+        TalliedCardView(vote_count: b_vote, ..),
+        PopularFirst
+      -> {
+        int.compare(a_vote, b_vote)
+        |> order.negate()
+        |> order.break_tie(with: string.compare(a_id, b_id))
+      }
+
+      _, _, _ -> string.compare(a_id, b_id)
+    }
+  })
 }
 
 fn map_draft_card(
@@ -763,8 +808,33 @@ fn view(model: Model) -> Element(Msg) {
               )
           },
         ]),
-        html.div([attribute.class("countdown-timer")], [
-          render_countdown_timer(model.countdown_timer),
+        html.section([attribute.class("tool-bar")], [
+          case board.phase(model.board) {
+            board.TallyBoard(_) ->
+              html.div([attribute.class("sort-select cluster")], [
+                html.label([attribute.for("sort-select")], [html.text("Sort")]),
+                html.select(
+                  [
+                    attribute.class("sort-select"),
+                    attribute.name("sort-select"),
+                    event.on_change(fn(value) {
+                      case value {
+                        "popular" -> UserSetSort(PopularFirst)
+                        _ -> UserSetSort(NoSort)
+                      }
+                    }),
+                  ],
+                  [
+                    html.option([attribute.value("default")], "Default"),
+                    html.option([attribute.value("popular")], "Popular First"),
+                  ],
+                ),
+              ])
+            _ ->
+              html.div([attribute.class("countdown-timer")], [
+                render_countdown_timer(model.countdown_timer),
+              ])
+          },
         ]),
         html.div(
           [attribute.class("cluster horizontal-center")],
