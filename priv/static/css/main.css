@@ -350,3 +350,9 @@ textarea {
     padding: var(--space-6) var(--space-4);
     box-shadow: var(--shadow-md);
 }
+
+.alert svg {
+    width: var(--space-4);
+    height: var(--space-4);
+    color: var(--color-text);
+}

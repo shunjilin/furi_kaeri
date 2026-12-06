@@ -26,6 +26,7 @@ import lustre/element/html
 import lustre/event
 import lustre/server_component
 import web/api/board as board_api
+import web/icons
 import web/shared_message
 import youid/uuid
 
@@ -786,9 +787,7 @@ fn render_alerts(alerts: List(Alert)) -> Element(Msg) {
             attribute.type_("button"),
             event.on_click(UserRemovedAlert(index)),
           ],
-          [
-            element.element("lucide-x", [], []),
-          ],
+          [icons.icon_x([])],
         ),
       ])
     }),
